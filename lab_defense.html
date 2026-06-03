@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Захист Лабораторних — Глибинне Навчання</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1422;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0a1628;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 48px 0 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .logo-badge::before {
+    content: '◈';
+    font-size: 12px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  /* Tab navigation */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+    margin: 32px 0 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  .tab-btn:hover { color: var(--text); background: var(--border); }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+    box-shadow: 0 0 16px rgba(0,212,255,0.3);
+  }
+
+  /* Lab panel */
+  .lab-panel { display: none; animation: fadeIn 0.3s ease; }
+  .lab-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .lab-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .lab-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    min-width: 36px;
+  }
+
+  .lab-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .lab-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Question cards */
+  .question {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .question:hover { border-color: rgba(0,212,255,0.25); }
+  .question.open { border-color: rgba(0,212,255,0.4); }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .q-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 6px;
+    padding: 3px 8px;
+    min-width: 52px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.4;
+  }
+
+  .q-arrow {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+
+  .question.open .q-arrow { transform: rotate(180deg); color: var(--accent); }
+
+  .q-body {
+    display: none;
+    padding: 0 20px 18px 20px;
+    border-top: 1px solid var(--border);
+    margin: 0 20px;
+  }
+
+  .question.open .q-body { display: block; }
+
+  .q-body p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #b0bec5;
+    margin-top: 14px;
+  }
+
+  .q-body ul {
+    margin-top: 12px;
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .q-body ul li {
+    font-size: 13.5px;
+    color: #b0bec5;
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .q-body ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 2px;
+  }
+
+  code, .code-block {
+    font-family: 'Space Mono', monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #7dd3fc;
+    font-size: 12px;
+  }
+
+  .inline-code {
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: #7dd3fc;
+    font-family: 'Space Mono', monospace;
+    font-size: 11.5px;
+  }
+
+  .code-block {
+    display: block;
+    margin-top: 12px;
+    padding: 14px 16px;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  .code-block .kw { color: #c084fc; }
+  .code-block .fn { color: #60a5fa; }
+  .code-block .str { color: #86efac; }
+  .code-block .num { color: #fb923c; }
+  .code-block .cm { color: var(--muted); }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+  .tag-tf { background: rgba(255,111,0,0.12); color: #fb923c; border: 1px solid rgba(255,111,0,0.2); }
+  .tag-pt { background: rgba(239,68,68,0.1); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+  .tag-key { background: rgba(16,185,129,0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.2); }
+
+  .highlight-box {
+    background: rgba(0,212,255,0.05);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #90caf9;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  footer {
+    text-align: center;
+    padding: 40px 0 32px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .expand-all {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+  .expand-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .expand-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo-badge">Глибинне навчання · Захист лаб</div>
+    <h1>Контрольні запитання</h1>
+    <p class="subtitle">5 лабораторних · Короткі відповіді для захисту</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">Лаб 1</button>
+    <button class="tab-btn" onclick="switchTab(1)">Лаб 2</button>
+    <button class="tab-btn" onclick="switchTab(2)">Лаб 3</button>
+    <button class="tab-btn" onclick="switchTab(3)">Лаб 4</button>
+    <button class="tab-btn" onclick="switchTab(4)">Лаб 5</button>
+  </div>
+
+  <!-- LAB 1 -->
+  <div class="lab-panel active" id="lab-0">
+    <div class="lab-header">
+      <div class="lab-num">01</div>
+      <div>
+        <div class="lab-title">Глибинне навчання. Основні поняття</div>
+        <div class="lab-desc">Персептрон · Нейронні мережі · Активаційні функції</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="expand-all"><button class="expand-btn" onclick="expandAll('lab-0')">розгорнути все ↓</button></div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.1</span>
+        <span class="q-text">Назвіть основні характеристики глибинного навчання.</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Підмножина машинного навчання на основі <strong>багатошарових нейронних мереж</strong></li>
+          <li><strong>Автоматичне</strong> виокремлення ознак — без ручного інжинірингу</li>
+          <li>Потребує Big Data, GPU та спеціального ПЗ (TensorFlow, PyTorch)</li>
+          <li>Ієрархічне навчання: низькорівневі → середньорівневі → високорівневі ознаки</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.2</span>
+        <span class="q-text">Що таке персептрон?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Персептрон — це <strong>будівельний блок</strong> нейронної мережі (штучний нейрон).</p>
+        <ul>
+          <li>Обчислює <strong>зважену суму</strong> вхідних сигналів плюс зміщення (bias)</li>
+          <li>Застосовує <strong>активаційну функцію</strong> до результату</li>
+          <li>Концепція запропонована Розенблатом у <strong>1958 р.</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.3</span>
+        <span class="q-text">Які основні складові персептрона?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><span class="tag tag-key">Входи</span> x₁, x₂, ..., xₙ — вхідні сигнали</li>
+          <li><span class="tag tag-key">Ваги</span> w₁, w₂, ..., wₙ — навчальні параметри</li>
+          <li><span class="tag tag-key">Зміщення</span> b (bias) — зсуває функцію вліво/вправо</li>
+          <li><span class="tag tag-key">Активаційна функція</span> — вносить нелінійність</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.4</span>
+        <span class="q-text">Яке призначення активаційної функції та якими характеристиками вона повинна володіти?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p><strong>Призначення:</strong> вносить нелінійність у зважену суму — бо більшість задач у реальному світі нелінійні.</p>
+        <ul>
+          <li>Повинна бути <strong>диференційованою</strong> (для backpropagation)</li>
+          <li>Монотонна або з керованими нулями (ReLU)</li>
+          <li>Не повинна спричиняти <strong>зникання градієнтів</strong></li>
+          <li>Приклади: <span class="inline-code">Sigmoid</span>, <span class="inline-code">tanh</span>, <span class="inline-code">ReLU</span>, <span class="inline-code">GELU</span>, <span class="inline-code">Softmax</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.5</span>
+        <span class="q-text">Який шар нейромережі називається прихованим?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <div class="highlight-box">Прихований (Hidden) — шар, який <strong>не є входом і не є виходом</strong> мережі.</div>
+        <ul>
+          <li>Його виводи <strong>не видимі назовні</strong></li>
+          <li>Відповідає за виявлення прихованих ознак</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.6</span>
+        <span class="q-text">Який шар нейромережі називається щільним?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <div class="highlight-box">Щільний (Dense / Fully Connected) — шар, у якому <strong>кожен вхід з'єднаний з кожним виходом</strong>.</div>
+        <ul>
+          <li>Максимальна кількість зв'язків між нейронами</li>
+          <li>В Keras: <span class="inline-code">layers.Dense(n)</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 2 -->
+  <div class="lab-panel" id="lab-1">
+    <div class="lab-header">
+      <div class="lab-num">02</div>
+      <div>
+        <div class="lab-title">TensorFlow, PyTorch, Keras</div>
+        <div class="lab-desc">Фреймворки · Dropout · Оптимізатори</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="expand-all"><button class="expand-btn" onclick="expandAll('lab-1')">розгорнути все ↓</button></div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.1</span>
+        <span class="q-text">Назвіть основні характеристики глибинного навчання.</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Підмножина ML на основі <strong>багатошарових нейромереж</strong></li>
+          <li>Автоматичне виокремлення ознак без ручного інжинірингу</li>
+          <li>Потребує Big Data, GPU, TensorFlow/PyTorch</li>
+          <li>Ієрархічне виявлення ознак від простих до складних</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.2</span>
+        <span class="q-text">Що таке TensorFlow?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Фреймворк від <strong>Google</strong> для роботи з нейронними мережами</li>
+          <li>Масштабується на мобільні (LiteRT), браузери (TF.js), сервери</li>
+          <li>Підтримує Python, C++, JavaScript</li>
+          <li>Спрощується через API <strong>Keras</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.3</span>
+        <span class="q-text">Що таке PyTorch?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Фреймворк від <strong>Meta (Facebook)</strong> для нейромереж</li>
+          <li>Синтаксис близький до NumPy, об'єктно-орієнтований</li>
+          <li>Домінує у <strong>наукових дослідженнях</strong></li>
+          <li>Обчислювальний граф — зручне відлагодження</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.4</span>
+        <span class="q-text">Яке призначення Keras?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Keras — <strong>високорівневий API</strong> для побудови нейронних мереж.</p>
+        <ul>
+          <li>Спрощує синтаксис TensorFlow (та інших фреймворків)</li>
+          <li>Код є <strong>framework-agnostic</strong> — працює на TF, PyTorch тощо</li>
+          <li>Містить готові класи шарів, функцій втрат, оптимізаторів</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.5</span>
+        <span class="q-text">Яке призначення torch.nn?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p><span class="inline-code">torch.nn</span> — бібліотека PyTorch для побудови нейромереж.</p>
+        <ul>
+          <li>Містить готові класи шарів: <span class="inline-code">nn.Linear</span>, <span class="inline-code">nn.Conv2d</span>, <span class="inline-code">nn.LSTM</span></li>
+          <li>Базовий клас для власних шарів — <span class="inline-code">nn.Module</span></li>
+          <li>Аналог Keras, але нижчого рівня абстракції</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.6</span>
+        <span class="q-text">Як створити послідовну модель у TensorFlow?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block"><span class="kw">import</span> tensorflow <span class="kw">as</span> tf
+
+model = tf.keras.<span class="fn">Sequential</span>([
+    tf.keras.layers.<span class="fn">Dense</span>(<span class="num">128</span>, activation=<span class="str">'relu'</span>),
+    tf.keras.layers.<span class="fn">Dense</span>(<span class="num">10</span>,  activation=<span class="str">'softmax'</span>)
+])</code>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.7</span>
+        <span class="q-text">Як створити послідовну модель у PyTorch?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block"><span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+model = nn.<span class="fn">Sequential</span>(
+    nn.<span class="fn">Linear</span>(<span class="num">784</span>, <span class="num">128</span>),
+    nn.<span class="fn">ReLU</span>(),
+    nn.<span class="fn">Linear</span>(<span class="num">128</span>, <span class="num">10</span>)
+)</code>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.8</span>
+        <span class="q-text">Як задати величину виключення у TensorFlow?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block"><span class="cm"># 50% dropout (стандартне значення)</span>
+tf.keras.layers.<span class="fn">Dropout</span>(<span class="num">0.5</span>)</code>
+        <p>Параметр <span class="inline-code">rate</span> — імовірність виключення нейрона (0 до 1).</p>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.9</span>
+        <span class="q-text">Як задати величину виключення у PyTorch?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block"><span class="cm"># 50% dropout</span>
+nn.<span class="fn">Dropout</span>(p=<span class="num">0.5</span>)</code>
+        <p>Параметр <span class="inline-code">p</span> — імовірність виключення (за замовчуванням 0.5).</p>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.10</span>
+        <span class="q-text">Які алгоритми адаптивного підбору значень темпу навчання Вам відомі?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><span class="tag tag-key">SGD</span> Стохастичний градієнтний спуск — базовий алгоритм</li>
+          <li><span class="tag tag-key">Adam</span> Adaptive Moment Estimation — найпопулярніший</li>
+          <li><span class="tag tag-key">Adagrad</span> Адаптує темп для кожного параметра</li>
+          <li><span class="tag tag-key">Adadelta</span> Покращений Adagrad без накопичення</li>
+          <li><span class="tag tag-key">RMSProp</span> Root Mean Square Propagation</li>
+        </ul>
+        <div class="highlight-box">На практиці жоден не є універсальним — слід тестувати для конкретної задачі.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 3 -->
+  <div class="lab-panel" id="lab-2">
+    <div class="lab-header">
+      <div class="lab-num">03</div>
+      <div>
+        <div class="lab-title">Feedforward мережі та регуляризація</div>
+        <div class="lab-desc">Прямо поширення · Dropout · Регресія vs Класифікація</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="expand-all"><button class="expand-btn" onclick="expandAll('lab-2')">розгорнути все ↓</button></div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.1</span>
+        <span class="q-text">Назвіть основні характеристики глибинного навчання.</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Підмножина ML — багатошарові нейронні мережі</li>
+          <li>Автоматичне виявлення ознак (без feature engineering)</li>
+          <li>Потребує великих даних, GPU, спеціальних фреймворків</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.2</span>
+        <span class="q-text">Які характеристики нейронних мереж прямого поширення?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Інформація рухається лише <strong>від входу до виходу</strong></li>
+          <li>Відсутні зворотні зв'язки (no feedback loops)</li>
+          <li>Можуть вирішувати задачі <strong>класифікації та регресії</strong></li>
+          <li>Після шарів ReLU рекомендується <span class="inline-code">BatchNormalization</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.3</span>
+        <span class="q-text">Які функції активації Вам відомі?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><span class="tag tag-key">Sigmoid</span> Вихід у [0,1], для бінарної класифікації</li>
+          <li><span class="tag tag-key">tanh</span> Вихід у [-1,1], симетрична</li>
+          <li><span class="tag tag-key">ReLU</span> max(0, x) — найпоширеніша у прихованих шарах</li>
+          <li><span class="tag tag-key">GELU</span> Плавна версія ReLU, використовується у GPT</li>
+          <li><span class="tag tag-key">Softmax</span> Нормує виходи до ймовірностей класів</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.4</span>
+        <span class="q-text">Які алгоритми адаптивного підбору значень темпу навчання Вам відомі?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><span class="tag tag-key">SGD</span> Стохастичний градієнтний спуск</li>
+          <li><span class="tag tag-key">Adam</span> Найпопулярніший — адаптує темп для кожного параметра</li>
+          <li><span class="tag tag-key">Adagrad</span> · <span class="tag tag-key">Adadelta</span> · <span class="tag tag-key">RMSProp</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.5</span>
+        <span class="q-text">Охарактеризуйте проблеми недонавчання та перенавчання нейронної мережі.</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><strong>Недонавчання (Underfitting)</strong> — модель занадто проста, не здатна вловити залежності у даних. Помилка висока і на train, і на test.</li>
+          <li><strong>Перенавчання (Overfitting)</strong> — модель надто складна, запам'ятала навчальні дані. Низька помилка на train, <strong>висока на test</strong>.</li>
+        </ul>
+        <div class="highlight-box">Перенавчання небезпечніше — може виникнути після тривалого навчання.</div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.6</span>
+        <span class="q-text">Які техніки регуляризації Вам відомі?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><span class="tag tag-key">Dropout</span> Випадкове відключення нейронів під час навчання (∼50%)</li>
+          <li><span class="tag tag-key">Early stopping</span> Зупинка коли втрати на test починають зростати</li>
+          <li><span class="tag tag-key">L1 / L2</span> Штраф за великі ваги у функції втрат</li>
+          <li><span class="tag tag-key">Batch Norm</span> Нормалізація значень між шарами</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.7</span>
+        <span class="q-text">Як задати величину виключення у TensorFlow?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block">tf.keras.layers.<span class="fn">Dropout</span>(<span class="num">0.5</span>)  <span class="cm"># 50%</span></code>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.8</span>
+        <span class="q-text">Як задати величину виключення у PyTorch?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block">nn.<span class="fn">Dropout</span>(p=<span class="num">0.5</span>)  <span class="cm"># 50%</span></code>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.9</span>
+        <span class="q-text">Які особливості регресійного аналізу на основі нейронних мереж?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Останній шар містить <strong>1 нейрон</strong> (вихід — неперервне число)</li>
+          <li>Обережне застосування обмежених активацій (напр. sigmoid) на виході</li>
+          <li>Функція втрат: <span class="inline-code">MSE</span> (Mean Squared Error)</li>
+          <li>Метрики: MSE, RMSE, MAE</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.10</span>
+        <span class="q-text">Які відмінності між функцією втрат та метрикою?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><strong>Функція втрат (Loss)</strong> — оптимізується під час навчання через backprop. Приклади: <span class="inline-code">MSE</span>, <span class="inline-code">CrossEntropy</span></li>
+          <li><strong>Метрика (Metric)</strong> — лише оцінює якість моделі, <strong>не впливає на навчання</strong>. Приклади: <span class="inline-code">accuracy</span>, <span class="inline-code">F1-score</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 4 -->
+  <div class="lab-panel" id="lab-3">
+    <div class="lab-header">
+      <div class="lab-num">04</div>
+      <div>
+        <div class="lab-title">Рекурентні мережі та LSTM</div>
+        <div class="lab-desc">RNN · BPTT · Embedding · Послідовнісне моделювання</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="expand-all"><button class="expand-btn" onclick="expandAll('lab-3')">розгорнути все ↓</button></div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.1</span>
+        <span class="q-text">У чому полягає суть та які особливості послідовнісного моделювання?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Обробка даних, де <strong>порядок та часові залежності мають значення</strong>.</p>
+        <ul>
+          <li>Відношення: <span class="inline-code">1:1</span>, <span class="inline-code">many:1</span> (аналіз тональності), <span class="inline-code">1:many</span> (опис зображення), <span class="inline-code">many:many</span> (переклад)</li>
+          <li>Застосування: мова, звук, відео, медичні покази, економічні дані</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.2</span>
+        <span class="q-text">Які основні характеристики рекурентних нейронних мереж? Які їх основні обмеження?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p><strong>Характеристики:</strong></p>
+        <ul>
+          <li>Мають <strong>стан hₜ</strong>, який оновлюється при кожному часовому відліку</li>
+          <li>Одні й ті самі ваги для всіх часових відліків</li>
+        </ul>
+        <p style="margin-top:10px"><strong>Обмеження:</strong></p>
+        <ul>
+          <li>Обмежена пам'ять — забуває давні відліки</li>
+          <li>Відсутня паралелізація — навчання повільне</li>
+          <li>Зникання / вибухання градієнтів (vanishing / exploding gradients)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.3</span>
+        <span class="q-text">В чому полягає ідея стану рекурентної нейронної мережі? Як проводиться оновлення стану?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Стан <strong>hₜ</strong> — "пам'ять" мережі про попередні часові відліки.</p>
+        <div class="highlight-box">hₜ = fW(hₜ₋₁, xₜ) — функція від попереднього стану та поточного входу</div>
+        <ul>
+          <li>Оновлення з <strong>незмінними вагами</strong> на кожному кроці</li>
+          <li>Початковий стан h₀ зазвичай нульовий</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.4</span>
+        <span class="q-text">Опишіть перебіг процесу зворотного поширення помилки у рекурентній нейронній мережі.</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p><strong>BPTT (Backpropagation Through Time)</strong> — зворотне поширення по часовій вісі.</p>
+        <ul>
+          <li>Мережа розгортається по часу → стандартний backprop по розгорнутому графу</li>
+          <li>Проблема <strong>вибухання градієнтів</strong> → рішення: gradient clipping</li>
+          <li>Проблема <strong>зникання градієнтів</strong> → рішення: LSTM, ReLU, ініціалізація вагами</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.5</span>
+        <span class="q-text">Що таке LSTM (довга короткочасна пам'ять)? Які елементи додаються до вузлів LSTM-шарів?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>LSTM — архітектура з <strong>вентилями (gates)</strong> для керування потоком інформації.</p>
+        <ul>
+          <li><span class="tag tag-key">Forget gate</span> Забуває непотрібну інформацію</li>
+          <li><span class="tag tag-key">Store gate</span> Зберігає поточний вхід</li>
+          <li><span class="tag tag-key">Update gate</span> Оновлює стан вузла</li>
+          <li><span class="tag tag-key">Output gate</span> Повертає відфільтровану версію стану</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.6</span>
+        <span class="q-text">Як створити LSTM-шар у TensorFlow?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block"><span class="cm"># Повертає послідовність (для стекінгу шарів)</span>
+tf.keras.layers.<span class="fn">LSTM</span>(<span class="num">128</span>, return_sequences=<span class="kw">True</span>)
+
+<span class="cm"># Повертає лише фінальний стан</span>
+tf.keras.layers.<span class="fn">LSTM</span>(<span class="num">128</span>, return_sequences=<span class="kw">False</span>)</code>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.7</span>
+        <span class="q-text">Як створити LSTM-шар у PyTorch?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block">nn.<span class="fn">LSTM</span>(
+    input_size=<span class="num">64</span>,
+    hidden_size=<span class="num">128</span>,
+    batch_first=<span class="kw">True</span>
+)</code>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.8</span>
+        <span class="q-text">Опишіть призначення процесу вбудовування (embedding).</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Embedding — перетворення <strong>дискретних індексів</strong> (слів) у <strong>вектори фіксованої довжини</strong>.</p>
+        <ul>
+          <li>Дозволяє нейромережі працювати з текстовими даними (числа)</li>
+          <li>Два типи: <strong>one-hot</strong> (sparse) та <strong>learned embedding</strong> (щільний)</li>
+          <li>Learned embedding: схожі слова розташовані близько у просторі</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.9</span>
+        <span class="q-text">Опишіть стратегію one-hot embedding.</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Вектор довжиною <strong>= розміру словника</strong>. Всі значення = 0, крім одного (індекс слова = 1).</p>
+        <div class="highlight-box">Для слова "ранку" (індекс 2): [0, 0, <strong>1</strong>, 0, 0, 0]</div>
+        <ul>
+          <li>Простий та зрозумілий метод</li>
+          <li>Недолік: <strong>розріджений</strong> вектор, не кодує семантику</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 5 -->
+  <div class="lab-panel" id="lab-4">
+    <div class="lab-header">
+      <div class="lab-num">05</div>
+      <div>
+        <div class="lab-title">Згорткові мережі та машинний зір</div>
+        <div class="lab-desc">CNN · Pooling · R-CNN · Семантична сегментація</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="expand-all"><button class="expand-btn" onclick="expandAll('lab-4')">розгорнути все ↓</button></div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.1</span>
+        <span class="q-text">У чому полягає суть та які особливості задачі машинного зору?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Розпізнавання та аналіз <strong>зображень нейронними мережами</strong>.</p>
+        <ul>
+          <li>Задачі: класифікація, регресія, виявлення об'єктів, сегментація</li>
+          <li>Складнощі: варіації кута огляду, освітлення, масштабу, шуму</li>
+          <li>Застосування: робототехніка, медицина, автономне керування</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.2</span>
+        <span class="q-text">Які основні характеристики згорткових нейронних мереж?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Операція <strong>згортки</strong> для виявлення просторових ознак</li>
+          <li><strong>Зберігають просторову структуру</strong> зображення (на відміну від Dense)</li>
+          <li>Спільне використання ваг фільтру (<strong>weight sharing</strong>) — менше параметрів</li>
+          <li>Типовий алгоритм: Згортка → ReLU → Pooling → ... → Dense</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.3</span>
+        <span class="q-text">Як реалізується операція згортки у згорткових нейронних мережах?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Фільтр (kernel) <strong>ковзає</strong> по зображенню з кроком stride</li>
+          <li>Поелементне <strong>множення</strong> фільтру та фрагменту зображення</li>
+          <li>Результати <strong>підсумовуються</strong> + bias + активаційна функція</li>
+          <li>Результат — <strong>карта ознак (feature map)</strong></li>
+        </ul>
+        <div class="highlight-box">Різні фільтри → різні карти ознак → різні особливості зображення</div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.4</span>
+        <span class="q-text">Опишіть призначення процесу агрегування (pooling).</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li><strong>Зменшення просторових розмірів</strong> карти ознак (downsampling)</li>
+          <li><strong>MaxPooling:</strong> залишає максимальне значення у вікні 2×2</li>
+          <li>Зменшує кількість параметрів та обчислювальне навантаження</li>
+          <li>Запобігає перенавчанню, підвищує інваріантність до зсувів</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.5</span>
+        <span class="q-text">Для чого потрібна операція проріджування (downsampling)?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Зменшення розміру карт ознак → <strong>менше обчислень</strong></li>
+          <li>Збільшення <strong>поля сприйняття (receptive field)</strong> — кожен нейрон "бачить" більшу область</li>
+          <li>Узагальнення ознак — мережа фокусується на суттєвому</li>
+          <li>Реалізується через <span class="inline-code">MaxPool2D</span> або stride &gt; 1 у Conv2D</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.6</span>
+        <span class="q-text">Як створити згортковий шар у TensorFlow?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <code class="code-block"><span class="cm"># Згортковий шар: 32 фільтри, розмір 3×3</span>
+tf.keras.layers.<span class="fn">Conv2D</span>(
+    filters=<span class="num">32</span>,
+    kernel_size=(<span class="num">3</span>, <span class="num">3</span>),
+    activation=<span class="str">'relu'</span>
+)
+
+<span class="cm"># Шар агрегування</span>
+tf.keras.layers.<span class="fn">MaxPooling2D</span>(pool_size=(<span class="num">2</span>, <span class="num">2</span>))</code>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.7</span>
+        <span class="q-text">Яка особливість активаційної функції softmax?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <ul>
+          <li>Нормує N виходів до діапазону <strong>[0, 1]</strong>, їх <strong>сума = 1</strong></li>
+          <li>Інтерпретуються як <strong>імовірності класів</strong></li>
+          <li>Використовується у <strong>вихідному шарі</strong> класифікатора</li>
+          <li>У більшості бібліотек обчислення включено у функцію втрат (уникнення overflow)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.8</span>
+        <span class="q-text">У чому полягає підхід R-CNN? Які покращення пропонує підхід Faster R-CNN?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p><strong>R-CNN:</strong> евристичний алгоритм пропонує "цікаві" регіони → CNN класифікує кожен.</p>
+        <ul>
+          <li>Недоліки: повільно, не адаптивно, потребує переналаштування</li>
+        </ul>
+        <p style="margin-top:10px"><strong>Faster R-CNN:</strong></p>
+        <ul>
+          <li>Замість евристики — окрема <strong>CNN (RPN)</strong> для пропозиції регіонів</li>
+          <li>Зображення вводиться у мережу <strong>лише один раз</strong> → швидко</li>
+          <li>Гнучкість: RPN навчається разом з мережею класифікації</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-header" onclick="toggle(this)">
+        <span class="q-num">1.4.9</span>
+        <span class="q-text">У чому полягає задача семантичної сегментації?</span>
+        <span class="q-arrow">▼</span>
+      </div>
+      <div class="q-body">
+        <p>Кожному <strong>пікселю зображення</strong> присвоюється клас (мітка).</p>
+        <ul>
+          <li>Результат — <strong>щільна карта сегментації</strong> тих самих розмірів що і зображення</li>
+          <li>Реалізується через <strong>FCN (Fully Convolutional Networks)</strong></li>
+          <li>Поєднує downsampling (виявлення ознак) та upsampling (відновлення роздільної здатності)</li>
+          <li>Застосування: медична діагностика, автопілот, картографія</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ◈ Deep Learning Lab Defense · Глибинне навчання
+  </footer>
+</div>
+
+<script>
+  function toggle(header) {
+    const q = header.parentElement;
+    q.classList.toggle('open');
+  }
+
+  function switchTab(index) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.lab-panel').forEach((p, i) => {
+      p.classList.toggle('active', i === index);
+    });
+  }
+
+  function expandAll(labId) {
+    const panel = document.getElementById(labId);
+    const allOpen = [...panel.querySelectorAll('.question')].every(q => q.classList.contains('open'));
+    panel.querySelectorAll('.question').forEach(q => {
+      if (allOpen) q.classList.remove('open');
+      else q.classList.add('open');
+    });
+    const btn = panel.querySelector('.expand-btn');
+    btn.textContent = allOpen ? 'розгорнути все ↓' : 'згорнути все ↑';
+  }
+</script>
+</body>
+</html>
